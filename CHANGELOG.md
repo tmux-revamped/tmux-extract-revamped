@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.2.1](https://github.com/tmux-revamped/tmux-extract-revamped/compare/v3.2.0...v3.2.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* meet the family's lint and test rules ([3956105](https://github.com/tmux-revamped/tmux-extract-revamped/commit/3956105a288456564a6fd164c425eba12a390675))
+
 # [3.2.0](https://github.com/tmux-revamped/tmux-extract-revamped/compare/v3.1.1...v3.2.0) (2026-11-19)
 
 
