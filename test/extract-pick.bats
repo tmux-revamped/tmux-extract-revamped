@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2088
 
 # shellcheck source=test/extract_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/extract_helpers.bash"
@@ -45,7 +44,7 @@ source "${BATS_TEST_DIRNAME:-.}/extract_helpers.bash"
   fzf_answers ''
 
   # Act
-  lib_run extract 'extract_revamped_pick insert %1; printf "a b" >"${BATS_TEST_TMPDIR}/screen"; extract_revamped_pick insert %1'
+  lib_run extract "extract_revamped_pick insert %1; printf \"a b\" >\"\${BATS_TEST_TMPDIR}/screen\"; extract_revamped_pick insert %1"
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -102,14 +101,15 @@ source "${BATS_TEST_DIRNAME:-.}/extract_helpers.bash"
   # Arrange
   screen 'edit ~/notes/a b.md and src/x.c'
   option mode paths
-  fzf_answers '~/notes/a'
-  export HOME="${BATS_TEST_TMPDIR}/home" EDITOR=nano
+  fzf_answers \~/notes/a
+  local home="${BATS_TEST_TMPDIR}/home"
+  export EDITOR=nano
 
   # Act
-  lib_run extract 'extract_revamped_pick open %1'
+  HOME="${home}" lib_run extract 'extract_revamped_pick open %1'
 
   # Assert
-  run grep -c "^new-window -c ${BATS_TEST_TMPDIR} -- sh -c set -f; exec \$1 \"\$2\" extract-revamped nano ${BATS_TEST_TMPDIR}/home/notes/a$" "${REVAMPED_TEST_TMUX_LOG}"
+  HOME="${home}" run grep -c "^new-window -c ${BATS_TEST_TMPDIR} -- sh -c set -f; exec \$1 \"\$2\" extract-revamped nano ${BATS_TEST_TMPDIR}/home/notes/a$" "${REVAMPED_TEST_TMUX_LOG}"
   [[ "${output}" == "1" ]]
 }
 
@@ -138,7 +138,7 @@ source "${BATS_TEST_DIRNAME:-.}/extract_helpers.bash"
   stub_command xsel
 
   # Act
-  lib_run extract 'REVAMPED_TEST_UNAME_S=Darwin extract_revamped_pick copy %1; REVAMPED_TEST_UNAME_S=Linux; export REVAMPED_TEST_UNAME_S; extract_revamped_pick copy %1; rm -f "${BATS_TEST_TMPDIR}/stubs/wl-copy"; hash -r; extract_revamped_pick copy %1; rm -f "${BATS_TEST_TMPDIR}/stubs/xclip"; hash -r; extract_revamped_pick copy %1'
+  lib_run extract "REVAMPED_TEST_UNAME_S=Darwin extract_revamped_pick copy %1; REVAMPED_TEST_UNAME_S=Linux; export REVAMPED_TEST_UNAME_S; extract_revamped_pick copy %1; rm -f \"\${BATS_TEST_TMPDIR}/stubs/wl-copy\"; hash -r; extract_revamped_pick copy %1; rm -f \"\${BATS_TEST_TMPDIR}/stubs/xclip\"; hash -r; extract_revamped_pick copy %1"
 
   # Assert
   run cat "${BATS_TEST_TMPDIR}/pbcopy.calls" "${BATS_TEST_TMPDIR}/wl-copy.calls" "${BATS_TEST_TMPDIR}/xclip.calls" "${BATS_TEST_TMPDIR}/xsel.calls"
@@ -189,8 +189,24 @@ source "${BATS_TEST_DIRNAME:-.}/extract_helpers.bash"
 
   # Assert
   run cat "${REVAMPED_TEST_TMUX_DIR}/g.-._extract_revamped_recent"
-  [[ "${lines[0]}" == "beta" ]]
-  [[ "${#lines[@]}" -eq 20 ]]
+  [[ "${#lines[@]}" -eq 1 ]]
+  [[ "${output}" == 'revamped-lines:beta\nold1\n'*'\nold19' ]]
+}
+
+@test "pick - frecency reads back the picks it stored on one line" {
+  # Arrange
+  screen 'alpha beta gamma'
+  option mode words
+  option frecency 1
+  option recent 'revamped-lines:gamma\nalpha'
+  fzf_answers 'beta'
+
+  # Act
+  lib_run extract 'extract_revamped_pick insert %1'
+
+  # Assert
+  run cat "${REVAMPED_TEST_TMUX_DIR}/g.-._extract_revamped_recent"
+  [[ "${output}" == 'revamped-lines:beta\ngamma\nalpha' ]]
 }
 
 @test "pick - all-panes reads every pane of the window in one tmux call" {
@@ -234,7 +250,7 @@ EOF
   fzf_answers ''
 
   # Act
-  lib_run extract 'extract_revamped_pick insert %1; EXTRACT_REVAMPED_S_log_dir="${BATS_TEST_TMPDIR}/none"; extract_revamped_newest "${EXTRACT_REVAMPED_S_log_dir}"'
+  lib_run extract "extract_revamped_pick insert %1; EXTRACT_REVAMPED_S_log_dir=\"\${BATS_TEST_TMPDIR}/none\"; extract_revamped_newest \"\${EXTRACT_REVAMPED_S_log_dir}\""
 
   # Assert
   run cat "${BATS_TEST_TMPDIR}/fzf.input"
@@ -246,16 +262,16 @@ EOF
   screen 'x'
   option scope last-log
   option mode words
-  export HOME="${BATS_TEST_TMPDIR}/home"
-  mkdir -p "${HOME}/.tmux/logging-revamped"
-  printf 'logged\n' >"${HOME}/.tmux/logging-revamped/x.log"
-  fzf_answers ''
+  local home="${BATS_TEST_TMPDIR}/home"
+  HOME="${home}" mkdir -p "${home}/.tmux/logging-revamped"
+  printf 'logged\n' >"${home}/.tmux/logging-revamped/x.log"
+  HOME="${home}" fzf_answers ''
 
   # Act
-  lib_run extract 'extract_revamped_pick insert %1'
+  HOME="${home}" lib_run extract 'extract_revamped_pick insert %1'
 
   # Assert
-  run cat "${BATS_TEST_TMPDIR}/fzf.input"
+  HOME="${home}" run cat "${BATS_TEST_TMPDIR}/fzf.input"
   [[ "${output}" == "logged" ]]
 }
 
@@ -280,7 +296,7 @@ EOF
   # Arrange
   screen 'https://github.com/tmux-revamped/tmux-extract-revamped'
   printf '%s\n' 'ctrl-o' 'https://github.com/tmux-revamped/tmux-extract-revamped' -- 'ctrl-y' 'https://github.com/tmux-revamped/tmux-extract-revamped' >"${BATS_TEST_TMPDIR}/fzf-answers"
-  fzf_answers_keep=1
+  export fzf_answers_keep=1
   mkdir -p "${BATS_TEST_TMPDIR}/stubs"
   cp "${BATS_TEST_TMPDIR}/fzf-answers" "${BATS_TEST_TMPDIR}/answers.keep"
   fzf_answers x
@@ -304,7 +320,7 @@ EOF
   fzf_answers 'ctrl-y'
 
   # Act
-  lib_run extract 'extract_revamped_pick choose %1; printf "a" >"${BATS_TEST_TMPDIR}/screen"; extract_revamped_pick choose %1; extract_revamped_pick choose %1'
+  lib_run extract "extract_revamped_pick choose %1; printf \"a\" >\"\${BATS_TEST_TMPDIR}/screen\"; extract_revamped_pick choose %1; extract_revamped_pick choose %1"
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -350,7 +366,7 @@ EOF
   export PROBE_TEXT="a#b it's #1  two"
 
   # Act
-  lib_run extract 'quoted=$(extract_revamped_quote "${PROBE_TEXT}"); printf "%s\n" "${quoted}"; eval "printf \"%s\\n\" ${quoted}"'
+  lib_run extract "quoted=\$(extract_revamped_quote \"\${PROBE_TEXT}\"); printf \"%s\\n\" \"\${quoted}\"; eval \"printf \\\"%s\\\\n\\\" \${quoted}\""
 
   # Assert
   [[ "${lines[0]}" != *"#"* ]]
@@ -360,7 +376,10 @@ EOF
 @test "extract - what a pick reads rides on the picker keys when it came from the command line or environment" {
   # Arrange
   option open_key o
-  export EXTRACT_REVAMPED_SCOPE=all-panes EXTRACT_REVAMPED_MODE=urls EXTRACT_REVAMPED_POPUP_WIDTH=50% EXTRACT_REVAMPED_CUSTOM_REGEX="id#[0-9]+"
+  export EXTRACT_REVAMPED_SCOPE=all-panes
+  export EXTRACT_REVAMPED_MODE=urls
+  export EXTRACT_REVAMPED_POPUP_WIDTH=50%
+  export EXTRACT_REVAMPED_CUSTOM_REGEX="id#[0-9]+"
 
   # Act
   lib_run extract 'extract_revamped_plan; extract_revamped_lines_of_plan'

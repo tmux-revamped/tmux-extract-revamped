@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2088
 
 # shellcheck source=test/helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/helpers.bash"
@@ -21,7 +20,6 @@ extract() {
 }
 
 untraced() {
-  # shellcheck disable=SC2154
   output=$(printf '%s\n' "${output}" | sed -e 's/+*BASHCOV>.*//' -e '/^$/d')
 }
 
@@ -57,6 +55,6 @@ EOF
 
 refuse() {
   mkdir -p "${BATS_TEST_TMPDIR}/stubs"
-  printf '#!/bin/sh\nfor a in "$@"; do [ "$a" != ";" ] || exit 1; [ "$a" != BAD ] || { printf "unknown key: BAD\\n" >&2; exit 1; }; done\nexec "%s/bin/tmux" "$@"\n' "${REVAMPED_TESTS_DIR}" >"${BATS_TEST_TMPDIR}/stubs/tmux"
+  printf "#!/bin/sh\\nfor a in \"\$@\"; do [ \"\$a\" != \";\" ] || exit 1; [ \"\$a\" != BAD ] || { printf \"unknown key: BAD\\\\n\" >&2; exit 1; }; done\\nexec \"%s/bin/tmux\" \"\$@\"\\n" "${REVAMPED_TESTS_DIR}" >"${BATS_TEST_TMPDIR}/stubs/tmux"
   chmod +x "${BATS_TEST_TMPDIR}/stubs/tmux"
 }

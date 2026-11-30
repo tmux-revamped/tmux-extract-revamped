@@ -3,7 +3,7 @@
 [ -n "${EXTRACT_REVAMPED_PATTERNS_LOADED:-}" ] && return 0
 EXTRACT_REVAMPED_PATTERNS_LOADED=1
 
-# shellcheck source=SCRIPTDIR/state.sh
+# shellcheck source=SCRIPTDIR/../lib/state.sh
 . "${REVAMPED_LIB:?}/state.sh"
 
 extract_revamped_patterns_unique() {

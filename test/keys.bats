@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/server_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/server_helpers.bash"
@@ -27,7 +26,7 @@ bats_require_minimum_version 1.5.0
   local folder="${BATS_TEST_TMPDIR}/work dir"
   mkdir -p "${folder}"
   folder=$(cd "${folder}" && pwd -P)
-  printf '#!/bin/sh\nprintf "%%s|%%s\\n" "$PWD" "$1" >"%s"\n' "${BATS_TEST_TMPDIR}/editor.out" >"${BATS_TEST_TMPDIR}/stubs/fake-editor"
+  printf "#!/bin/sh\\nprintf \"%%s|%%s\\\\n\" \"\$PWD\" \"\$1\" >\"%s\"\\n" "${BATS_TEST_TMPDIR}/editor.out" >"${BATS_TEST_TMPDIR}/stubs/fake-editor"
   chmod +x "${BATS_TEST_TMPDIR}/stubs/fake-editor"
   tmux set-environment -g EDITOR "${BATS_TEST_TMPDIR}/stubs/fake-editor"
   bound_on open_key O
@@ -105,7 +104,7 @@ bats_require_minimum_version 1.5.0
   local folder="${BATS_TEST_TMPDIR}/work dir"
   mkdir -p "${folder}"
   folder=$(cd "${folder}" && pwd -P)
-  printf '#!/bin/sh\nprintf "%%s|%%s\\n" "$PWD" "$1" >"%s"\n' "${BATS_TEST_TMPDIR}/editor.out" >"${BATS_TEST_TMPDIR}/stubs/fake-editor"
+  printf "#!/bin/sh\\nprintf \"%%s|%%s\\\\n\" \"\$PWD\" \"\$1\" >\"%s\"\\n" "${BATS_TEST_TMPDIR}/editor.out" >"${BATS_TEST_TMPDIR}/stubs/fake-editor"
   chmod +x "${BATS_TEST_TMPDIR}/stubs/fake-editor"
   tmux set-environment -g EDITOR "${BATS_TEST_TMPDIR}/stubs/fake-editor"
   bound_on edit_key E

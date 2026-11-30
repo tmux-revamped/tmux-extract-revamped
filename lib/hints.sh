@@ -3,7 +3,7 @@
 [ -n "${EXTRACT_REVAMPED_HINTS_LOADED:-}" ] && return 0
 EXTRACT_REVAMPED_HINTS_LOADED=1
 
-# shellcheck source=SCRIPTDIR/state.sh
+# shellcheck source=SCRIPTDIR/../lib/state.sh
 . "${REVAMPED_LIB:?}/state.sh"
 
 extract_revamped_hints_plan() {
@@ -104,7 +104,7 @@ extract_revamped_hints_plan() {
 extract_revamped_hints_read() {
   extract_revamped_hints_read_typed=""
   while [ "${#extract_revamped_hints_read_typed}" -lt "$1" ]; do
-    extract_revamped_hints_read_key=$(dd bs=1 count=1 2>/dev/null | tr -d '\000')
+    extract_revamped_hints_read_key=$(dd bs=1 count=1 2>/dev/null | tr -d '\000') || return
     case "${extract_revamped_hints_read_key}" in
     [a-z]) extract_revamped_hints_read_typed="${extract_revamped_hints_read_typed}${extract_revamped_hints_read_key}" ;;
     *) return 0 ;;
@@ -121,7 +121,7 @@ extract_revamped_hints_draw() {
 extract_revamped_hints_ask() {
   extract_revamped_hints_ask_tty=$(stty -g 2>/dev/null) || extract_revamped_hints_ask_tty=""
   [ -z "${extract_revamped_hints_ask_tty}" ] || stty -icanon -echo min 1 time 0 2>/dev/null || :
-  extract_revamped_hints_ask_typed=$(extract_revamped_hints_read "$1")
+  extract_revamped_hints_ask_typed=$(extract_revamped_hints_read "$1") || return
   [ -z "${extract_revamped_hints_ask_tty}" ] || stty "${extract_revamped_hints_ask_tty}" 2>/dev/null || :
   printf '%s' "${extract_revamped_hints_ask_typed}"
 }
@@ -129,19 +129,19 @@ extract_revamped_hints_ask() {
 extract_revamped_hints_pick() {
   EXTRACT_REVAMPED_HINT_PICK=""
   extract_revamped_hints_pick_screen=$(tmux capture-pane -p -t "$1" 2>/dev/null) || extract_revamped_hints_pick_screen=""
-  extract_revamped_hints_pick_items=$(extract_revamped_candidates "$2" "${extract_revamped_hints_pick_screen}")
+  extract_revamped_hints_pick_items=$(extract_revamped_candidates "$2" "${extract_revamped_hints_pick_screen}") || return
   [ -n "${extract_revamped_hints_pick_items}" ] || return 0
-  extract_revamped_hints_pick_plan=$(extract_revamped_hints_plan "${extract_revamped_hints_pick_screen}" "${extract_revamped_hints_pick_items}")
-  extract_revamped_hints_pick_first=$(printf '%s\n' "${extract_revamped_hints_pick_plan}" | awk -F '\t' '$1 == "M" { print $2; exit }')
+  extract_revamped_hints_pick_plan=$(extract_revamped_hints_plan "${extract_revamped_hints_pick_screen}" "${extract_revamped_hints_pick_items}") || return
+  extract_revamped_hints_pick_first=$(printf '%s\n' "${extract_revamped_hints_pick_plan}" | awk -F '\t' '$1 == "M" { print $2; exit }') || return
   [ -n "${extract_revamped_hints_pick_first}" ] || return 0
-  extract_revamped_hints_draw "${extract_revamped_hints_pick_plan}"
-  extract_revamped_hints_pick_typed=$(extract_revamped_hints_ask "${#extract_revamped_hints_pick_first}")
+  extract_revamped_hints_draw "${extract_revamped_hints_pick_plan}" || return
+  extract_revamped_hints_pick_typed=$(extract_revamped_hints_ask "${#extract_revamped_hints_pick_first}") || return
   [ -n "${extract_revamped_hints_pick_typed}" ] || return 0
   EXTRACT_REVAMPED_HINT_PICK=$(printf '%s\n' "${extract_revamped_hints_pick_plan}" | awk -F '\t' -v typed="${extract_revamped_hints_pick_typed}" '$1 == "M" && $2 == typed { sub(/^M\t[^\t]*\t/, ""); print; exit }')
 }
 
 extract_revamped_hints() {
-  extract_revamped_hints_pick "$2" "${EXTRACT_REVAMPED_S_mode}"
+  extract_revamped_hints_pick "$2" "${EXTRACT_REVAMPED_S_mode}" || return
   [ -n "${EXTRACT_REVAMPED_HINT_PICK}" ] || return 0
   extract_revamped_act "$1" "$2" "${EXTRACT_REVAMPED_HINT_PICK}"
 }

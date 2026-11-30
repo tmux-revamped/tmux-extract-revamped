@@ -1,12 +1,11 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2088
 
 # shellcheck source=test/extract_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/extract_helpers.bash"
 
 hints_for() {
   export PROBE_SCREEN="$1" PROBE_ITEMS="$2"
-  lib_run extract 'extract_revamped_hints_plan "${PROBE_SCREEN}" "${PROBE_ITEMS}"'
+  lib_run extract "extract_revamped_hints_plan \"\${PROBE_SCREEN}\" \"\${PROBE_ITEMS}\""
 }
 
 hint_pick() {
@@ -21,10 +20,10 @@ plan_lines() {
 @test "hints - each token on the screen gets a letter in reading order, drawn over its first character" {
   # Arrange
   local screen=$'see lib/a.sh\nand https://github.com/tmux-revamped/tmux-extract-revamped here'
-  export NO_COLOR=1
+  local no_color=1
 
   # Act
-  hints_for "${screen}" $'https://github.com/tmux-revamped/tmux-extract-revamped\nlib/a.sh'
+  NO_COLOR="${no_color}" hints_for "${screen}" $'https://github.com/tmux-revamped/tmux-extract-revamped\nlib/a.sh'
 
   # Assert
   [[ "${lines[0]}" == $'M\ta\tlib/a.sh' ]] || false
@@ -49,10 +48,10 @@ plan_lines() {
 @test "hints - a token shown twice carries one letter in both places" {
   # Arrange
   local screen=$'main ahead\nback to main'
-  export NO_COLOR=1
+  local no_color=1
 
   # Act
-  hints_for "${screen}" 'main'
+  NO_COLOR="${no_color}" hints_for "${screen}" 'main'
 
   # Assert
   [[ "${lines[0]}" == $'M\ta\tmain' ]] || false
@@ -64,10 +63,10 @@ plan_lines() {
 @test "hints - a token inside a longer word is left alone, and the longer token wins an overlap" {
   # Arrange
   local screen='plugin in lib/in'
-  export NO_COLOR=1
+  local no_color=1
 
   # Act
-  hints_for "${screen}" $'in\nlib/in'
+  NO_COLOR="${no_color}" hints_for "${screen}" $'in\nlib/in'
 
   # Assert
   [[ "${lines[0]}" == $'M\ta\tin' ]] || false
@@ -80,10 +79,10 @@ plan_lines() {
   local screen items
   items=$(printf 'w%s\n' 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27)
   screen="x ${items//$'\n'/ }"
-  export NO_COLOR=1
+  local no_color=1
 
   # Act
-  hints_for "${screen}" $'x\n'"${items}"
+  NO_COLOR="${no_color}" hints_for "${screen}" $'x\n'"${items}"
 
   # Assert
   [[ "${lines[0]}" == $'M\taa\tw01' ]] || false
@@ -97,15 +96,15 @@ plan_lines() {
   # Arrange
   screen 'see lib/a.sh and https://github.com/tmux-revamped/tmux-extract-revamped'
   option mode urls
-  export NO_COLOR=1
+  local no_color=1
 
   # Act
-  hint_pick a insert
+  NO_COLOR="${no_color}" hint_pick a insert
 
   # Assert
-  untraced
+  NO_COLOR="${no_color}" untraced
   [[ "${output}" == $'\e[?25l\e[H\e[2Jsee lib/a.sh and \e[7ma\e[0m\e[1mttps://github.com/tmux-revamped/tmux-extract-revamped\e[0m' ]] || false
-  run grep -c '^send-keys -t %1 -l -- https://github.com/tmux-revamped/tmux-extract-revamped$' "${REVAMPED_TEST_TMUX_LOG}"
+  NO_COLOR="${no_color}" run grep -c '^send-keys -t %1 -l -- https://github.com/tmux-revamped/tmux-extract-revamped$' "${REVAMPED_TEST_TMUX_LOG}"
   [[ "${output}" == "1" ]]
 }
 
@@ -170,10 +169,10 @@ plan_lines() {
   option picker hints
   option open_key O
   option chooser_key G
-  export REVAMPED_TEST_TMUX_VERSION=3.6
+  local tmux_version=3.6
 
   # Act
-  plan_lines
+  REVAMPED_TEST_TMUX_VERSION="${tmux_version}" plan_lines
 
   # Assert
   [[ "${lines[0]}" == "bind-key M-x run-shell tmux display-popup -c '#{client_name}' -E -B -x '##{popup_pane_left}' -y '##{popup_pane_bottom}' -w '#{pane_width}' -h '#{pane_height}' ''\\''"*"/bin/extract-revamped'\\'' --picker hints insert'" ]] || false
@@ -184,10 +183,10 @@ plan_lines() {
 @test "hints - before tmux 3.3, which has no borderless popup, the keys keep fzf" {
   # Arrange
   option picker hints
-  export REVAMPED_TEST_TMUX_VERSION=3.2
+  local tmux_version=3.2
 
   # Act
-  plan_lines
+  REVAMPED_TEST_TMUX_VERSION="${tmux_version}" plan_lines
 
   # Assert
   [[ "${output}" == "bind-key M-x display-popup -E -w 80% -h 60% '"*"/bin/extract-revamped' insert" ]]

@@ -1,5 +1,4 @@
 #!/bin/sh
-# shellcheck disable=SC2034
 
 [ -n "${EXTRACT_REVAMPED_STATE_LOADED:-}" ] && return 0
 EXTRACT_REVAMPED_STATE_LOADED=1
@@ -64,7 +63,6 @@ EXTRACT_REVAMPED_PLAN=""
 EXTRACT_REVAMPED_TOOL=""
 EXTRACT_REVAMPED_CARRIED=""
 EXTRACT_REVAMPED_TAKEN=""
-REVAMPED_LOG_NS=extract-revamped
 EXTRACT_REVAMPED_KINDS='picker	fzf hints
 mode	all urls paths words lines shas ipv4 ipv6 color colors hex uuid uuids numbers nums quoted bracketed docker kubernetes git-status diff markdown branches custom
 scope	pane all-panes last-log

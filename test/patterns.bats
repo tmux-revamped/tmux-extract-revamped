@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2088
 
 # shellcheck source=test/extract_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/extract_helpers.bash"

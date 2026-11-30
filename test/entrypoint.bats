@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/server_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/server_helpers.bash"
@@ -103,7 +102,7 @@ bats_require_minimum_version 1.5.0
   wait_for typed 'notes/a.md'
   tmux set-option -g @extract_revamped_mode paths
   answer 'notes/a.md'
-  printf '#!/bin/sh\nprintf "%%s|%%s\\n" "$PWD" "$1" >"%s"\n' "${BATS_TEST_TMPDIR}/editor.out" >"${BATS_TEST_TMPDIR}/stubs/fake-editor"
+  printf "#!/bin/sh\\nprintf \"%%s|%%s\\\\n\" \"\$PWD\" \"\$1\" >\"%s\"\\n" "${BATS_TEST_TMPDIR}/editor.out" >"${BATS_TEST_TMPDIR}/stubs/fake-editor"
   chmod +x "${BATS_TEST_TMPDIR}/stubs/fake-editor"
   tmux set-environment -g EDITOR "${BATS_TEST_TMPDIR}/stubs/fake-editor"
 
@@ -125,7 +124,7 @@ bats_require_minimum_version 1.5.0
   wait_for typed 'notes/a.md'
   tmux set-option -g @extract_revamped_mode paths
   answer 'notes/a.md'
-  printf '#!/bin/sh\nprintf "%%s|%%s\\n" "$PWD" "$1" >"%s"\n' "${BATS_TEST_TMPDIR}/editor.out" >"${BATS_TEST_TMPDIR}/stubs/fake-editor"
+  printf "#!/bin/sh\\nprintf \"%%s|%%s\\\\n\" \"\$PWD\" \"\$1\" >\"%s\"\\n" "${BATS_TEST_TMPDIR}/editor.out" >"${BATS_TEST_TMPDIR}/stubs/fake-editor"
   chmod +x "${BATS_TEST_TMPDIR}/stubs/fake-editor"
   tmux set-environment -g EDITOR "${BATS_TEST_TMPDIR}/stubs/fake-editor"
 
@@ -143,8 +142,8 @@ bats_require_minimum_version 1.5.0
   tmux send-keys -t "${PANE}" "echo './a \$(b);c'" Enter
   wait_for typed "./a \$(b);c"
   tmux set-option -g @extract_revamped_mode lines
-  answer './a $(b);c'
-  printf '#!/bin/sh\nprintf "%%s|%%s\\n" "$#" "$1" >"%s"\n' "${BATS_TEST_TMPDIR}/editor.out" >"${BATS_TEST_TMPDIR}/stubs/fake-editor"
+  answer "./a \$(b);c"
+  printf "#!/bin/sh\\nprintf \"%%s|%%s\\\\n\" \"\$#\" \"\$1\" >\"%s\"\\n" "${BATS_TEST_TMPDIR}/editor.out" >"${BATS_TEST_TMPDIR}/stubs/fake-editor"
   chmod +x "${BATS_TEST_TMPDIR}/stubs/fake-editor"
 
   # Act
@@ -220,4 +219,41 @@ bats_require_minimum_version 1.5.0
 
   # Assert
   wait_for offered_is $'id#7\nit\'s\nid#42'
+}
+
+@test "entrypoint - a value of several lines in every option the loader reads keeps apply working" {
+  # Arrange
+  local loaded loaded_names several=$'/ 8%\n/System/Volumes/VM 3%\n/x 1%'
+  loaded_names=$(sh -c '. "$1/lib/state.sh" && printf "%s\n" "${EXTRACT_REVAMPED_SETTINGS}" | cut -f 1' sh "${ROOT}")
+  while IFS= read -r loaded; do
+    case "${loaded}" in
+    '' | *key* | render) continue ;;
+    *) tmux set-option -g "@extract_revamped_${loaded}" "${several}" ;;
+    esac
+  done <<<"${loaded_names}"
+
+  # Act
+  tmux run-shell "'${ROOT}/extract-revamped.tmux' >'${BATS_TEST_TMPDIR:?}/apply.out' 2>&1; echo \$? >'${BATS_TEST_TMPDIR}/apply.code'"
+
+  # Assert
+  run cat "${BATS_TEST_TMPDIR}/apply.code" "${BATS_TEST_TMPDIR}/apply.out"
+  [[ "${output}" == "0" ]]
+}
+
+@test "entrypoint - a plan argument of several lines prints on one line and reaches tmux whole" {
+  # Arrange
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  local value=$'one\n"two" \\n' script="REVAMPED_LIB=\$1/lib; . \"\${REVAMPED_LIB}/extract.sh\"; EXTRACT_REVAMPED_PLAN=; extract_revamped_emit set-option -g @several \"\$2\"; extract_revamped_lines_of_plan; extract_revamped_json; extract_revamped_send; EXTRACT_REVAMPED_PLAN=; extract_revamped_emit set-option -g @again \"\$2\"; extract_revamped_apply_each"
+
+  # Act
+  TMUX="${TMUX_SOCKET},1,0" run "${shell[@]}" -c "${script}" sh "${ROOT}" "${value}"
+
+  # Assert
+  [[ "${lines[0]}" == 'set-option -g @several one\n"two" \\n' ]]
+  [[ "${lines[1]}" == '{"bindings":[["set-option","-g","@several","one\n\"two\" \\n"]]}' ]]
+  run tmux -u show-option -gqv @several
+  [[ "${output}" == "${value}" ]]
+  run tmux -u show-option -gqv @again
+  [[ "${output}" == "${value}" ]]
 }

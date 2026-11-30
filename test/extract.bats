@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2088
 
 # shellcheck source=test/extract_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/extract_helpers.bash"
@@ -150,10 +149,10 @@ source "${BATS_TEST_DIRNAME:-.}/extract_helpers.bash"
 @test "extract - the custom mode reads its regex, and an empty one finds nothing" {
   # Arrange
   option custom_regex 'JIRA-[0-9]+'
-  export PROBE_TEXT='JIRA-12 and JIRA-7'
+  local probe_text='JIRA-12 and JIRA-7'
 
   # Act
-  lib_run extract 'extract_revamped_load; extract_revamped_for custom "${PROBE_TEXT}"; printf "[%s]" "$(extract_revamped_custom "" "${PROBE_TEXT}")"'
+  PROBE_TEXT="${probe_text}" lib_run extract "extract_revamped_load; extract_revamped_for custom \"\${PROBE_TEXT}\"; printf \"[%s]\" \"\$(extract_revamped_custom \"\" \"\${PROBE_TEXT}\")\""
 
   # Assert
   [[ "${output}" == $'JIRA-12\nJIRA-7\n[]' ]]
@@ -172,7 +171,7 @@ source "${BATS_TEST_DIRNAME:-.}/extract_helpers.bash"
 
 @test "extract - every mode name routes, the synonyms included" {
   # Arrange
-  local script='for m in color colors uuid nums; do printf "[%s]" "$(extract_revamped_for "$m" "#abc 7 123e4567-e89b-12d3-a456-426614174000" | head -n 1)"; done'
+  local script="for m in color colors uuid nums; do printf \"[%s]\" \"\$(extract_revamped_for \"\$m\" \"#abc 7 123e4567-e89b-12d3-a456-426614174000\" | head -n 1)\"; done"
 
   # Act
   lib_run extract "${script}"
@@ -183,7 +182,7 @@ source "${BATS_TEST_DIRNAME:-.}/extract_helpers.bash"
 
 @test "extract - min length drops short tokens and reads a bad minimum as zero" {
   # Arrange
-  local script='printf "%s|" $(extract_revamped_min_length 3 "$(printf "ab\nabc\nabcd")"); printf "%s|" $(extract_revamped_min_length x "$(printf "a\nbb")")'
+  local script="printf \"%s|\" \$(extract_revamped_min_length 3 \"\$(printf \"ab\\nabc\\nabcd\")\"); printf \"%s|\" \$(extract_revamped_min_length x \"\$(printf \"a\\nbb\")\")"
 
   # Act
   lib_run extract "${script}"
@@ -194,7 +193,7 @@ source "${BATS_TEST_DIRNAME:-.}/extract_helpers.bash"
 
 @test "extract - reverse flips the order" {
   # Arrange
-  local script='extract_revamped_reverse "$(printf "a\nb\nc")" | tr "\n" " "'
+  local script="extract_revamped_reverse \"\$(printf \"a\\nb\\nc\")\" | tr \"\\n\" \" \""
 
   # Act
   lib_run extract "${script}"
@@ -205,7 +204,7 @@ source "${BATS_TEST_DIRNAME:-.}/extract_helpers.bash"
 
 @test "extract - frecency floats recent picks to the top and keeps order without any" {
   # Arrange
-  local script='extract_revamped_frecency "$(printf "c\na")" "$(printf "a\nb\nc\nd")" | tr "\n" " "; printf "|"; extract_revamped_frecency "" "$(printf "a\nb")" | tr "\n" " "'
+  local script="extract_revamped_frecency \"\$(printf \"c\\na\")\" \"\$(printf \"a\\nb\\nc\\nd\")\" | tr \"\\n\" \" \"; printf \"|\"; extract_revamped_frecency \"\" \"\$(printf \"a\\nb\")\" | tr \"\\n\" \" \""
 
   # Act
   lib_run extract "${script}"
@@ -219,10 +218,10 @@ source "${BATS_TEST_DIRNAME:-.}/extract_helpers.bash"
   option min_length 2
   option reverse 1
   option frecency 1
-  export PROBE_TEXT='a bb cc dd'
+  local probe_text='a bb cc dd'
 
   # Act
-  lib_run extract 'extract_revamped_load; EXTRACT_REVAMPED_S_recent=bb; extract_revamped_candidates words "${PROBE_TEXT}" | tr "\n" " "'
+  PROBE_TEXT="${probe_text}" lib_run extract "extract_revamped_load; EXTRACT_REVAMPED_S_recent=bb; extract_revamped_candidates words \"\${PROBE_TEXT}\" | tr \"\\n\" \" \""
 
   # Assert
   [[ "${output}" == "bb dd cc" ]]
@@ -230,7 +229,7 @@ source "${BATS_TEST_DIRNAME:-.}/extract_helpers.bash"
 
 @test "extract - a token is classified as URL, path or other" {
   # Arrange
-  local script='for t in https://github.com ftp://ftp.gnu.org file:///x /etc/hosts "~/x" ./a ../b noreply@github.com git@github.com:tmux-revamped/tmux-extract-revamped.git a/b@c.d:1 src/app.ts justaword; do printf "%s " "$(extract_revamped_classify "$t")"; done'
+  local script="for t in https://github.com ftp://ftp.gnu.org file:///x /etc/hosts \"~/x\" ./a ../b noreply@github.com git@github.com:tmux-revamped/tmux-extract-revamped.git a/b@c.d:1 src/app.ts justaword; do printf \"%s \" \"\$(extract_revamped_classify \"\$t\")\"; done"
 
   # Act
   lib_run extract "${script}"
@@ -241,7 +240,7 @@ source "${BATS_TEST_DIRNAME:-.}/extract_helpers.bash"
 
 @test "extract - a selection joins its lines and its first line is found" {
   # Arrange
-  local script='extract_revamped_join "$(printf "\na\n\nb\n")"; printf "|"; extract_revamped_first "$(printf "\n\nx\ny")"'
+  local script="extract_revamped_join \"\$(printf \"\\na\\n\\nb\\n\")\"; printf \"|\"; extract_revamped_first \"\$(printf \"\\n\\nx\\ny\")\""
 
   # Act
   lib_run extract "${script}"
@@ -252,7 +251,7 @@ source "${BATS_TEST_DIRNAME:-.}/extract_helpers.bash"
 
 @test "extract - the next mode advances, wraps and falls back to the first" {
   # Arrange
-  local script='for m in urls lines nope; do printf "%s " "$(extract_revamped_next_mode "$m" "all urls lines")"; done'
+  local script="for m in urls lines nope; do printf \"%s \" \"\$(extract_revamped_next_mode \"\$m\" \"all urls lines\")\"; done"
 
   # Act
   lib_run extract "${script}"
@@ -319,11 +318,11 @@ source "${BATS_TEST_DIRNAME:-.}/extract_helpers.bash"
 @test "extract - a key the person bound is left alone and reported" {
   # Arrange
   mkdir -p "${BATS_TEST_TMPDIR}/stubs"
-  printf '#!/bin/sh\nif [ "$1" = list-keys ]; then printf "%%s\\n" "bind-key -T prefix M-x display-message mine"; exit 0; fi\nexec "%s/bin/tmux" "$@"\n' "${REVAMPED_TESTS_DIR}" >"${BATS_TEST_TMPDIR}/stubs/tmux"
+  printf "#!/bin/sh\\nif [ \"\$1\" = list-keys ]; then printf \"%%s\\\\n\" \"bind-key -T prefix M-x display-message mine\"; exit 0; fi\\nexec \"%s/bin/tmux\" \"\$@\"\\n" "${REVAMPED_TESTS_DIR}" >"${BATS_TEST_TMPDIR}/stubs/tmux"
   chmod +x "${BATS_TEST_TMPDIR}/stubs/tmux"
 
   # Act
-  lib_run extract 'extract_revamped_plan; printf "[%s][%s]" "$(extract_revamped_lines_of_plan)" "${EXTRACT_REVAMPED_TAKEN}"'
+  lib_run extract "extract_revamped_plan; printf \"[%s][%s]\" \"\$(extract_revamped_lines_of_plan)\" \"\${EXTRACT_REVAMPED_TAKEN}\""
 
   # Assert
   [[ "${output}" == "[][M-x]" ]]
@@ -334,7 +333,7 @@ source "${BATS_TEST_DIRNAME:-.}/extract_helpers.bash"
   export PROBE_LIB="/tmp/it's #1/lib"
 
   # Act
-  lib_run extract 'REVAMPED_LIB="${PROBE_LIB}"; quoted=$(extract_revamped_tool); printf "%s\n" "${quoted}"; eval "printf \"%s\\n\" ${quoted}"'
+  lib_run extract "REVAMPED_LIB=\"\${PROBE_LIB}\"; quoted=\$(extract_revamped_tool); printf \"%s\\n\" \"\${quoted}\"; eval \"printf \\\"%s\\\\n\\\" \${quoted}\""
 
   # Assert
   [[ "${lines[0]}" == "'/tmp/it'\\''s '\"\$(printf '%b' '\\0043')\"'1/bin/extract-revamped'" ]] || false
@@ -344,35 +343,35 @@ source "${BATS_TEST_DIRNAME:-.}/extract_helpers.bash"
 @test "extract - apply sends every binding to tmux in one call" {
   # Arrange
   option navigate_key n
-  export REVAMPED_TEST_TMUX_ARGV="${BATS_TEST_TMPDIR}/argv"
+  local tmux_argv="${BATS_TEST_TMPDIR}/argv"
 
   # Act
-  lib_run extract extract_revamped_apply
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" lib_run extract extract_revamped_apply
 
   # Assert
-  run grep -c '^bind-key|M-x|display-popup|.*|;|bind-key|n|' "${REVAMPED_TEST_TMUX_ARGV}"
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run grep -c '^bind-key|M-x|display-popup|.*|;|bind-key|n|' "${tmux_argv}"
   [[ "${output}" == "1" ]]
-  run grep -c '|;$' "${REVAMPED_TEST_TMUX_ARGV}"
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run grep -c '|;$' "${tmux_argv}"
   [[ "${output}" == "0" ]]
 }
 
 @test "extract - apply calls tmux for nothing when no key is set" {
   # Arrange
   option key none
-  export REVAMPED_TEST_TMUX_ARGV="${BATS_TEST_TMPDIR}/argv"
+  local tmux_argv="${BATS_TEST_TMPDIR}/argv"
 
   # Act
-  lib_run extract extract_revamped_apply
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" lib_run extract extract_revamped_apply
 
   # Assert
   [[ "${status}" -eq 0 ]]
-  run grep -c 'bind-key' "${REVAMPED_TEST_TMUX_ARGV}"
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run grep -c 'bind-key' "${tmux_argv}"
   [[ "${output}" == "0" ]]
 }
 
 @test "extract - json lists every command as its arguments" {
   # Arrange
-  local script='EXTRACT_REVAMPED_PLAN="$(printf "a\\\\b\nsay \"hi\"\n\nnext\n")"; extract_revamped_json'
+  local script="EXTRACT_REVAMPED_PLAN=\"\$(printf \"a\\\\\\\\b\\nsay \\\"hi\\\"\\n\\nnext\\n\")\"; extract_revamped_json"
 
   # Act
   lib_run extract "${script}"
@@ -383,7 +382,7 @@ source "${BATS_TEST_DIRNAME:-.}/extract_helpers.bash"
 
 @test "extract - a setting name comes from its long option" {
   # Arrange
-  local script='for o in --mode --min-length --colour; do printf "[%s]" "$(extract_revamped_setting_name "$o")"; done'
+  local script="for o in --mode --min-length --colour; do printf \"[%s]\" \"\$(extract_revamped_setting_name \"\$o\")\"; done"
 
   # Act
   lib_run extract "${script}"

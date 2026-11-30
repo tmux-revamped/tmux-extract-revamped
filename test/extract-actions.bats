@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2088
 
 # shellcheck source=test/extract_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/extract_helpers.bash"
@@ -13,13 +12,13 @@ plan_lines() {
   screen 'see Makefile and ~/notes/a.md'
   option mode words
   fzf_answers 'Makefile'
-  export EDITOR=nano
+  local editor=nano
 
   # Act
-  lib_run extract 'extract_revamped_pick edit %1'
+  EDITOR="${editor}" lib_run extract 'extract_revamped_pick edit %1'
 
   # Assert
-  run grep -c "^new-window -c ${BATS_TEST_TMPDIR} -- sh -c set -f; exec \$1 \"\$2\" extract-revamped nano Makefile$" "${REVAMPED_TEST_TMUX_LOG}"
+  EDITOR="${editor}" run grep -c "^new-window -c ${BATS_TEST_TMPDIR} -- sh -c set -f; exec \$1 \"\$2\" extract-revamped nano Makefile$" "${REVAMPED_TEST_TMUX_LOG}"
   [[ "${output}" == "1" ]]
 }
 
@@ -51,7 +50,7 @@ plan_lines() {
   # Assert
   [[ "${status}" -eq 1 ]]
   untraced
-  [[ "${output}" == 'extract-revamped: no command to run, so nothing was started. set @extract_revamped_command, such as git show "$1".' ]]
+  [[ "${output}" == "extract-revamped: no command to run, so nothing was started. set @extract_revamped_command, such as git show \"\$1\"." ]]
   run grep -c '^new-window' "${REVAMPED_TEST_TMUX_LOG}"
   [[ "${output}" == "0" ]]
 }
@@ -60,16 +59,16 @@ plan_lines() {
   # Arrange
   screen 'commit 1a2b3c4d'
   option mode shas
-  option command 'git show "$1"'
+  option command "git show \"\$1\""
   fzf_answers x
   printf '%s\n' 'ctrl-e' '1a2b3c4d' -- 'ctrl-x' '1a2b3c4d' >"${BATS_TEST_TMPDIR}/fzf-answers"
-  export EDITOR=nano
+  local editor=nano
 
   # Act
-  lib_run extract 'extract_revamped_pick choose %1; extract_revamped_pick choose %1'
+  EDITOR="${editor}" lib_run extract 'extract_revamped_pick choose %1; extract_revamped_pick choose %1'
 
   # Assert
-  run grep '^new-window' "${REVAMPED_TEST_TMUX_LOG}"
+  EDITOR="${editor}" run grep '^new-window' "${REVAMPED_TEST_TMUX_LOG}"
   [[ "${lines[0]}" == "new-window -c ${BATS_TEST_TMPDIR} -- sh -c set -f; exec \$1 \"\$2\" extract-revamped nano 1a2b3c4d" ]] || false
   [[ "${lines[1]}" == "new-window -c ${BATS_TEST_TMPDIR} -- sh -c git show \"\$1\" extract-revamped 1a2b3c4d" ]]
 }
@@ -93,7 +92,7 @@ plan_lines() {
   # Arrange
   option key none
   option run_key R
-  export EXTRACT_REVAMPED_COMMAND='echo "#$1"'
+  export EXTRACT_REVAMPED_COMMAND="echo \"#\$1\""
 
   # Act
   plan_lines

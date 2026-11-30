@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/tmux_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/tmux_helpers.bash"
@@ -9,7 +8,7 @@ setup() {
   setup_tmux_server
   PANE=$(tmux display-message -p -t test '#{pane_id}')
   HOST="${TMUX_SOCKET}-host"
-  mkdir -p "${BATS_TEST_TMPDIR}/stubs" "${BATS_TEST_TMPDIR}/home"
+  mkdir -p "${BATS_TEST_TMPDIR:?}/stubs" "${BATS_TEST_TMPDIR}/home"
   tmux respawn-pane -k -t "${PANE}" "env -i PATH='${PATH}' HOME='${BATS_TEST_TMPDIR}/home' PS1='$ ' TERM=xterm sh"
   wait_for typed '$'
 }
@@ -39,8 +38,9 @@ answer() {
 }
 
 tool() {
-  # shellcheck disable=SC2086
-  TMUX="${TMUX_SOCKET},1,0" PATH="${BATS_TEST_TMPDIR}/stubs:${PATH}" run ${REVAMPED_TEST_SHELL:-sh} "${ROOT}/bin/extract-revamped" "$@"
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  TMUX="${TMUX_SOCKET},1,0" PATH="${BATS_TEST_TMPDIR}/stubs:${PATH}" run "${shell[@]}" "${ROOT}/bin/extract-revamped" "$@"
 }
 
 typed() {
@@ -51,7 +51,7 @@ typed() {
 
 wait_for() {
   local delay
-  for delay in 0.01 0.02 0.05 0.1 0.2 0.5 1 1; do
+  for delay in 0.01 0.02 0.05 0.1 0.1 0.2 0.2 0.5 0.5 1 1 1 2 2; do
     "$@" && return 0
     sleep "${delay}"
   done

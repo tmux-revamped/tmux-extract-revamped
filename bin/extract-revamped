@@ -1,11 +1,11 @@
 #!/bin/sh
 [ -n "${ZSH_VERSION:-}" ] && emulate sh
-set -eu
+set -u
 
 extract_revamped_self="$0"
 case "${extract_revamped_self}" in
 */*) ;;
-*) extract_revamped_self="$(command -v -- "${extract_revamped_self}")" ;;
+*) extract_revamped_self="$(command -v -- "${extract_revamped_self}")" || exit ;;
 esac
 extract_revamped_lib="$(cd "${extract_revamped_self%/*}/../lib" && pwd)" || exit 1
 for extract_revamped_inherited in $(env | sed -n -e 's/^\(REVAMPED_[A-Za-z0-9_]*\)=.*/\1/p' -e 's/^\(EXTRACT_REVAMPED_[A-Za-z0-9_]*_LOADED\)=.*/\1/p'); do
@@ -17,25 +17,25 @@ done
 REVAMPED_LIB="${extract_revamped_lib}"
 
 # shellcheck source=SCRIPTDIR/../lib/core.sh
-. "${REVAMPED_LIB}/core.sh"
+. "${REVAMPED_LIB}/core.sh" || exit
+# shellcheck source=SCRIPTDIR/../lib/state.sh
+. "${REVAMPED_LIB}/state.sh" || exit
 # shellcheck source=SCRIPTDIR/../lib/extract.sh
-. "${REVAMPED_LIB}/extract.sh"
+. "${REVAMPED_LIB}/extract.sh" || exit
 
 extract_revamped_interface() {
-  # shellcheck disable=SC2034
   REVAMPED_UI_NAME=extract-revamped REVAMPED_UI_VERSION="${EXTRACT_REVAMPED_VERSION}" REVAMPED_UI_TAGLINE="a token off the screen, at the cursor"
   if [ -n "${EXTRACT_REVAMPED_ACCENT:-}" ]; then
-    # shellcheck disable=SC2034
     REVAMPED_UI_ACCENT_CHOICE="${EXTRACT_REVAMPED_ACCENT}" REVAMPED_UI_ACCENT_NAME=EXTRACT_REVAMPED_ACCENT
   fi
   # shellcheck source=SCRIPTDIR/../lib/cli.sh
-  . "${REVAMPED_LIB}/cli.sh"
+  . "${REVAMPED_LIB}/cli.sh" || return
   # shellcheck source=SCRIPTDIR/../lib/doctor.sh
   . "${REVAMPED_LIB}/doctor.sh"
 }
 
 extract_revamped_usage() {
-  extract_revamped_interface
+  extract_revamped_interface || return
   revamped_cli_usage_error "$1"
 }
 
@@ -150,8 +150,7 @@ extract_revamped_doctor_optional() {
 }
 
 extract_revamped_doctor_settings() {
-  extract_revamped_doctor_settings_rows=$(extract_revamped_setting_rows)
-  # shellcheck disable=SC2154
+  extract_revamped_doctor_settings_rows=$(extract_revamped_setting_rows) || return
   revamped_doctor_settings "${EXTRACT_REVAMPED_KINDS}" "${extract_revamped_doctor_settings_rows}"
 }
 
@@ -164,33 +163,33 @@ extract_revamped_doctor() {
   extract_revamped_doctor_optional clipboard "${extract_revamped_doctor_clipboard}" "copy needs pbcopy, wl-copy, xclip or xsel, or @extract_revamped_osc52"
   extract_revamped_doctor_base64=$(command -v base64 2>/dev/null) || extract_revamped_doctor_base64=""
   extract_revamped_doctor_optional base64 "${extract_revamped_doctor_base64}" "OSC 52 copies need base64"
-  extract_revamped_plan
+  extract_revamped_plan || return
   [ -z "${EXTRACT_REVAMPED_TAKEN}" ] || revamped_doctor_line "prefix ${EXTRACT_REVAMPED_TAKEN}" warn "already bound, so the picker has no key; set @extract_revamped_key"
-  extract_revamped_doctor_settings
-  revamped_doctor_gum
-  revamped_doctor_core_tools awk sed grep tr
-  revamped_doctor_finish
+  extract_revamped_doctor_settings || return
+  revamped_doctor_gum || return
+  revamped_doctor_core_tools awk sed grep tr || return
+  revamped_doctor_finish || return
   [ "${REVAMPED_DOCTOR_MISSING}" -eq 0 ] || exit 1
 }
 
 extract_revamped_list() {
-  extract_revamped_plan
+  extract_revamped_plan || return
   if [ -n "${extract_revamped_json}" ]; then
-    extract_revamped_json
+    extract_revamped_json || return
     return 0
   fi
   extract_revamped_lines_of_plan
 }
 
 extract_revamped_apply_command() {
-  extract_revamped_apply
-  extract_revamped_count=$(extract_revamped_bindings)
+  extract_revamped_apply || return
+  extract_revamped_count=$(extract_revamped_bindings) || return
   printf 'Applied. %s keys are bound.\n' "${extract_revamped_count}"
 }
 
 extract_revamped_menu() {
-  revamped_cli_require_terminal
-  extract_revamped_choice=$(revamped_cli_menu "List the bindings" "Apply them now" "Check this machine" "Help")
+  revamped_cli_require_terminal || return
+  extract_revamped_choice=$(revamped_cli_menu "List the bindings" "Apply them now" "Check this machine" "Help") || exit
   case "${extract_revamped_choice}" in
   "List the bindings") extract_revamped_list ;;
   "Apply them now") extract_revamped_apply_command ;;
@@ -212,18 +211,18 @@ extract_revamped_dispatch() {
 
 extract_revamped_known() {
   [ "$1" != --theme ] || return 0
-  extract_revamped_known_name=$(extract_revamped_setting_name "$1")
+  extract_revamped_known_name=$(extract_revamped_setting_name "$1") || return
   [ -n "${extract_revamped_known_name}" ] || extract_revamped_usage "unknown option '$1'"
 }
 
 extract_revamped_set() {
-  extract_revamped_set_upper=$(printf '%s\n' "$1" | tr '[:lower:]' '[:upper:]')
+  extract_revamped_set_upper=$(printf '%s\n' "$1" | tr '[:lower:]' '[:upper:]') || return
   export "EXTRACT_REVAMPED_${extract_revamped_set_upper}=$2"
 }
 
 extract_revamped_option() {
-  extract_revamped_option_name=$(extract_revamped_setting_name "$1")
-  [ -n "${extract_revamped_option_name}" ] || extract_revamped_usage "unknown option '$1'"
+  extract_revamped_option_name=$(extract_revamped_setting_name "$1") || return
+  [ -n "${extract_revamped_option_name}" ] || extract_revamped_usage "unknown option '$1'" || return
   extract_revamped_set "${extract_revamped_option_name}" "$2"
 }
 
@@ -239,19 +238,19 @@ extract_revamped_main() {
     0:--json) extract_revamped_json=1 ;;
     0:-h | 0:-V | 0:--help | 0:--version) set -- "$@" "${extract_revamped_arg}" ;;
     0:--theme=*) extract_revamped_theme="${extract_revamped_arg#--theme=}" ;;
-    0:--*=*) extract_revamped_option "${extract_revamped_arg%%=*}" "${extract_revamped_arg#*=}" ;;
+    0:--*=*) extract_revamped_option "${extract_revamped_arg%%=*}" "${extract_revamped_arg#*=}" || return ;;
     0:--*)
-      extract_revamped_known "${extract_revamped_arg}"
-      [ "${extract_revamped_count}" -gt 0 ] || extract_revamped_usage "option '${extract_revamped_arg}' needs a value"
+      extract_revamped_known "${extract_revamped_arg}" || return
+      [ "${extract_revamped_count}" -gt 0 ] || extract_revamped_usage "option '${extract_revamped_arg}' needs a value" || return
       if [ "${extract_revamped_arg}" = --theme ]; then
         extract_revamped_theme="$1"
       else
-        extract_revamped_option "${extract_revamped_arg}" "$1"
+        extract_revamped_option "${extract_revamped_arg}" "$1" || return
       fi
       shift
       extract_revamped_count=$((extract_revamped_count - 1))
       ;;
-    0:-?*) extract_revamped_usage "unknown option '${extract_revamped_arg}'" ;;
+    0:-?*) extract_revamped_usage "unknown option '${extract_revamped_arg}'" || return ;;
     *) set -- "$@" "${extract_revamped_arg}" ;;
     esac
   done
@@ -261,13 +260,13 @@ extract_revamped_main() {
 extract_revamped_run() {
   extract_revamped_run_theme="$1"
   shift
-  [ -z "${extract_revamped_json}" ] || [ "${1:-}" = list ] || extract_revamped_usage "option '--json' works only with list"
+  [ -z "${extract_revamped_json}" ] || [ "${1:-}" = list ] || extract_revamped_usage "option '--json' works only with list" || return
   case "${1:-}" in
   apply) extract_revamped_apply ;;
   insert | navigate | open | copy | edit | run | choose) extract_revamped_pick "$1" "${2:-}" ;;
   *)
-    extract_revamped_interface
-    revamped_cli_start "${extract_revamped_run_theme}"
+    extract_revamped_interface || return
+    revamped_cli_start "${extract_revamped_run_theme}" || return
     extract_revamped_dispatch "$@"
     ;;
   esac
