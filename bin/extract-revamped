@@ -8,7 +8,8 @@ case "${extract_revamped_self}" in
 *) extract_revamped_self="$(command -v -- "${extract_revamped_self}")" || exit ;;
 esac
 extract_revamped_lib="$(cd "${extract_revamped_self%/*}/../lib" && pwd)" || exit 1
-for extract_revamped_inherited in $(env | sed -n -e 's/^\(REVAMPED_[A-Za-z0-9_]*\)=.*/\1/p' -e 's/^\(EXTRACT_REVAMPED_[A-Za-z0-9_]*_LOADED\)=.*/\1/p'); do
+extract_revamped_env=$(env) || exit 1
+for extract_revamped_inherited in $(printf '%s\n' "${extract_revamped_env}" | sed -n -e 's/^\(REVAMPED_[A-Za-z0-9_]*\)=.*/\1/p' -e 's/^\(EXTRACT_REVAMPED_[A-Za-z0-9_]*_LOADED\)=.*/\1/p'); do
   case "${extract_revamped_inherited}" in
   REVAMPED_TEST_*) continue ;;
   *) unset "${extract_revamped_inherited}" ;;

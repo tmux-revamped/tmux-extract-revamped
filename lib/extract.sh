@@ -91,7 +91,8 @@ extract_revamped_tool() {
 }
 
 extract_revamped_carried_rows() {
-  env | EXTRACT_REVAMPED_ROWS="${EXTRACT_REVAMPED_PICK_NAMES}" awk '
+  extract_revamped_carried_rows_env=$(env) || extract_revamped_carried_rows_env=""
+  printf '%s\n' "${extract_revamped_carried_rows_env}" | EXTRACT_REVAMPED_ROWS="${EXTRACT_REVAMPED_PICK_NAMES}" awk '
     BEGIN {
       count = split(ENVIRON["EXTRACT_REVAMPED_ROWS"], names, " ")
       for (i = 1; i <= count; i++) { want["EXTRACT_REVAMPED_" toupper(names[i])] = i }
@@ -125,7 +126,8 @@ EOF
 }
 
 extract_revamped_binding() {
-  tmux list-keys -T prefix 2>/dev/null | awk -v key="$1" '{ for (i = 1; i < NF; i++) { if ($i == "-T") { if ($(i + 2) == key) { print } break } } }'
+  extract_revamped_binding_keys=$(tmux list-keys -T prefix 2>/dev/null) || extract_revamped_binding_keys=""
+  printf '%s' "${extract_revamped_binding_keys}" | awk -v key="$1" '{ for (i = 1; i < NF; i++) { if ($i == "-T") { if ($(i + 2) == key) { print } break } } }'
 }
 
 extract_revamped_popup() {
@@ -138,7 +140,8 @@ extract_revamped_overlay() {
 }
 
 extract_revamped_borderless() {
-  tmux -V 2>/dev/null | awk '{ v = $2; sub(/^[a-z-]+/, "", v); split(v, part, "."); if (part[1] + 0 < 3 || (part[1] + 0 == 3 && part[2] + 0 < 3)) { old = 1 } } END { exit old }'
+  extract_revamped_borderless_version=$(tmux -V 2>/dev/null) || extract_revamped_borderless_version=""
+  printf '%s' "${extract_revamped_borderless_version}" | awk '{ v = $2; sub(/^[a-z-]+/, "", v); split(v, part, "."); if (part[1] + 0 < 3 || (part[1] + 0 == 3 && part[2] + 0 < 3)) { old = 1 } } END { exit old }'
 }
 
 extract_revamped_plan_pick() {
@@ -216,64 +219,81 @@ extract_revamped_trim_tail() {
 }
 
 extract_revamped_urls() {
-  printf '%s\n' "$1" | grep -oE '(https?|ftp|file)://[A-Za-z0-9._~:/?#@!$&'"'"'()*+,;=%-]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' | extract_revamped_trim_tail | extract_revamped_unique
+  extract_revamped_urls_raw=$(printf '%s\n' "$1" | grep -oE '(https?|ftp|file)://[A-Za-z0-9._~:/?#@!$&'"'"'()*+,;=%-]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}') || extract_revamped_urls_raw=""
+  extract_revamped_urls_raw=$(printf '%s' "${extract_revamped_urls_raw}" | extract_revamped_trim_tail) || extract_revamped_urls_raw=""
+  printf '%s' "${extract_revamped_urls_raw}" | extract_revamped_unique
 }
 
 extract_revamped_paths() {
-  printf '%s\n' "$1" | grep -oE '(~|\.{1,2})?/[A-Za-z0-9._/-]+|[A-Za-z0-9._-]+/[A-Za-z0-9._/-]+' | extract_revamped_trim_tail | extract_revamped_unique
+  extract_revamped_paths_raw=$(printf '%s\n' "$1" | grep -oE '(~|\.{1,2})?/[A-Za-z0-9._/-]+|[A-Za-z0-9._-]+/[A-Za-z0-9._/-]+') || extract_revamped_paths_raw=""
+  extract_revamped_paths_raw=$(printf '%s' "${extract_revamped_paths_raw}" | extract_revamped_trim_tail) || extract_revamped_paths_raw=""
+  printf '%s' "${extract_revamped_paths_raw}" | extract_revamped_unique
 }
 
 extract_revamped_words() {
-  printf '%s\n' "$1" | tr '[:space:]' '\n' | extract_revamped_unique
+  extract_revamped_words_raw=$(printf '%s\n' "$1" | tr '[:space:]' '\n') || extract_revamped_words_raw=""
+  printf '%s' "${extract_revamped_words_raw}" | extract_revamped_unique
 }
 
 extract_revamped_lines() {
-  printf '%s\n' "$1" | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//' | extract_revamped_unique
+  extract_revamped_lines_raw=$(printf '%s\n' "$1" | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//') || extract_revamped_lines_raw=""
+  printf '%s' "${extract_revamped_lines_raw}" | extract_revamped_unique
 }
 
 extract_revamped_shas() {
-  printf '%s\n' "$1" | grep -oiE '[0-9a-f]{7,40}' | grep -iE '[a-f]' | extract_revamped_unique
+  extract_revamped_shas_raw=$(printf '%s\n' "$1" | grep -oiE '[0-9a-f]{7,40}') || extract_revamped_shas_raw=""
+  extract_revamped_shas_raw=$(printf '%s' "${extract_revamped_shas_raw}" | grep -iE '[a-f]') || extract_revamped_shas_raw=""
+  printf '%s' "${extract_revamped_shas_raw}" | extract_revamped_unique
 }
 
 extract_revamped_ipv4() {
-  printf '%s\n' "$1" | grep -oE '([0-9]{1,3}\.){3}[0-9]{1,3}' | awk -F. '$1 <= 255 && $2 <= 255 && $3 <= 255 && $4 <= 255 && !seen[$0]++'
+  extract_revamped_ipv4_raw=$(printf '%s\n' "$1" | grep -oE '([0-9]{1,3}\.){3}[0-9]{1,3}') || extract_revamped_ipv4_raw=""
+  printf '%s' "${extract_revamped_ipv4_raw}" | awk -F. '$1 <= 255 && $2 <= 255 && $3 <= 255 && $4 <= 255 && !seen[$0]++'
 }
 
 extract_revamped_ipv6() {
-  printf '%s\n' "$1" | grep -oiE '([0-9a-f]{1,4}:){7}[0-9a-f]{1,4}|([0-9a-f]{1,4}:){1,7}:|([0-9a-f]{1,4}:){1,6}:[0-9a-f]{1,4}|([0-9a-f]{1,4}:){1,5}(:[0-9a-f]{1,4}){1,2}|([0-9a-f]{1,4}:){1,4}(:[0-9a-f]{1,4}){1,3}|([0-9a-f]{1,4}:){1,3}(:[0-9a-f]{1,4}){1,4}|([0-9a-f]{1,4}:){1,2}(:[0-9a-f]{1,4}){1,5}|[0-9a-f]{1,4}:(:[0-9a-f]{1,4}){1,6}|:(:[0-9a-f]{1,4}){1,7}' | extract_revamped_unique
+  extract_revamped_ipv6_raw=$(printf '%s\n' "$1" | grep -oiE '([0-9a-f]{1,4}:){7}[0-9a-f]{1,4}|([0-9a-f]{1,4}:){1,7}:|([0-9a-f]{1,4}:){1,6}:[0-9a-f]{1,4}|([0-9a-f]{1,4}:){1,5}(:[0-9a-f]{1,4}){1,2}|([0-9a-f]{1,4}:){1,4}(:[0-9a-f]{1,4}){1,3}|([0-9a-f]{1,4}:){1,3}(:[0-9a-f]{1,4}){1,4}|([0-9a-f]{1,4}:){1,2}(:[0-9a-f]{1,4}){1,5}|[0-9a-f]{1,4}:(:[0-9a-f]{1,4}){1,6}|:(:[0-9a-f]{1,4}){1,7}') || extract_revamped_ipv6_raw=""
+  printf '%s' "${extract_revamped_ipv6_raw}" | extract_revamped_unique
 }
 
 extract_revamped_hex() {
-  printf '%s\n' "$1" | grep -oiE '#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})' | extract_revamped_unique
+  extract_revamped_hex_raw=$(printf '%s\n' "$1" | grep -oiE '#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})') || extract_revamped_hex_raw=""
+  printf '%s' "${extract_revamped_hex_raw}" | extract_revamped_unique
 }
 
 extract_revamped_uuids() {
-  printf '%s\n' "$1" | grep -oiE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' | extract_revamped_unique
+  extract_revamped_uuids_raw=$(printf '%s\n' "$1" | grep -oiE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}') || extract_revamped_uuids_raw=""
+  printf '%s' "${extract_revamped_uuids_raw}" | extract_revamped_unique
 }
 
 extract_revamped_numbers() {
-  printf '%s\n' "$1" | grep -oE '[-+]?[0-9]+(\.[0-9]+)?' | extract_revamped_unique
+  extract_revamped_numbers_raw=$(printf '%s\n' "$1" | grep -oE '[-+]?[0-9]+(\.[0-9]+)?') || extract_revamped_numbers_raw=""
+  printf '%s' "${extract_revamped_numbers_raw}" | extract_revamped_unique
 }
 
 extract_revamped_quoted() {
-  printf '%s\n' "$1" | grep -oE '"[^"]*"'"|'[^']*'|""\`[^\`]*\`" | sed -E 's/^.(.*).$/\1/' | extract_revamped_unique
+  extract_revamped_quoted_raw=$(printf '%s\n' "$1" | grep -oE '"[^"]*"'"|'[^']*'|""\`[^\`]*\`") || extract_revamped_quoted_raw=""
+  extract_revamped_quoted_raw=$(printf '%s' "${extract_revamped_quoted_raw}" | sed -E 's/^.(.*).$/\1/') || extract_revamped_quoted_raw=""
+  printf '%s' "${extract_revamped_quoted_raw}" | extract_revamped_unique
 }
 
 extract_revamped_bracketed() {
-  printf '%s\n' "$1" | grep -oE '\([^()]*\)|\[[^][]*\]|\{[^{}]*\}|<[^<>]*>' | sed -E 's/^.(.*).$/\1/' | extract_revamped_unique
+  extract_revamped_bracketed_raw=$(printf '%s\n' "$1" | grep -oE '\([^()]*\)|\[[^][]*\]|\{[^{}]*\}|<[^<>]*>') || extract_revamped_bracketed_raw=""
+  extract_revamped_bracketed_raw=$(printf '%s' "${extract_revamped_bracketed_raw}" | sed -E 's/^.(.*).$/\1/') || extract_revamped_bracketed_raw=""
+  printf '%s' "${extract_revamped_bracketed_raw}" | extract_revamped_unique
 }
 
 extract_revamped_custom() {
   [ -n "$1" ] || return 0
-  printf '%s\n' "$2" | grep -oE "$1" 2>/dev/null | extract_revamped_unique
+  extract_revamped_custom_raw=$(printf '%s\n' "$2" | grep -oE "$1" 2>/dev/null) || extract_revamped_custom_raw=""
+  printf '%s' "${extract_revamped_custom_raw}" | extract_revamped_unique
 }
 
 extract_revamped_all() {
-  {
-    extract_revamped_urls "$1"
-    extract_revamped_paths "$1"
-    extract_revamped_words "$1"
-  } | extract_revamped_unique
+  extract_revamped_all_urls=$(extract_revamped_urls "$1") || extract_revamped_all_urls=""
+  extract_revamped_all_paths=$(extract_revamped_paths "$1") || extract_revamped_all_paths=""
+  extract_revamped_all_words=$(extract_revamped_words "$1") || extract_revamped_all_words=""
+  printf '%s\n%s\n%s\n' "${extract_revamped_all_urls}" "${extract_revamped_all_paths}" "${extract_revamped_all_words}" | extract_revamped_unique
 }
 
 extract_revamped_for() {
@@ -409,7 +429,8 @@ extract_revamped_regex_escape() {
 }
 
 extract_revamped_osc52() {
-  extract_revamped_osc52_data=$(printf '%s' "$1" | base64 | tr -d '\n') || return
+  extract_revamped_osc52_raw=$(printf '%s' "$1" | base64) || extract_revamped_osc52_raw=""
+  extract_revamped_osc52_data=$(printf '%s' "${extract_revamped_osc52_raw}" | tr -d '\n') || return
   printf '\033]52;c;%s\007' "${extract_revamped_osc52_data}"
 }
 

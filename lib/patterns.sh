@@ -11,14 +11,23 @@ extract_revamped_patterns_unique() {
 }
 
 extract_revamped_docker() {
-  printf '%s\n' "$1" | grep -owE 'sha256:[0-9a-f]{64}|[0-9a-f]{64}|[0-9a-f]{12}|[a-z0-9]+([._/-][a-z0-9]+)*:[A-Za-z0-9_][A-Za-z0-9._-]*' | grep -vE '^[0-9.]+:' | extract_revamped_patterns_unique
+  extract_revamped_docker_raw=$(printf '%s\n' "$1" | grep -owE 'sha256:[0-9a-f]{64}|[0-9a-f]{64}|[0-9a-f]{12}|[a-z0-9]+([._/-][a-z0-9]+)*:[A-Za-z0-9_][A-Za-z0-9._-]*') || extract_revamped_docker_raw=""
+  extract_revamped_docker_raw=$(printf '%s' "${extract_revamped_docker_raw}" | grep -vE '^[0-9.]+:') || extract_revamped_docker_raw=""
+  printf '%s' "${extract_revamped_docker_raw}" | extract_revamped_patterns_unique
 }
 
 extract_revamped_kubernetes() {
-  printf '%s\n' "$1" | grep -owE '[a-z][a-z0-9.]*/[a-z0-9]([a-z0-9.-]*[a-z0-9])?|[a-z0-9]+(-[a-z0-9]+)*-[a-z0-9]{5}' | grep -vE '^[a-z0-9]+-[a-z]{5}$' | extract_revamped_patterns_unique
+  extract_revamped_kubernetes_raw=$(printf '%s\n' "$1" | grep -owE '[a-z][a-z0-9.]*/[a-z0-9]([a-z0-9.-]*[a-z0-9])?|[a-z0-9]+(-[a-z0-9]+)*-[a-z0-9]{5}') || extract_revamped_kubernetes_raw=""
+  extract_revamped_kubernetes_raw=$(printf '%s' "${extract_revamped_kubernetes_raw}" | grep -vE '^[a-z0-9]+-[a-z]{5}$') || extract_revamped_kubernetes_raw=""
+  printf '%s' "${extract_revamped_kubernetes_raw}" | extract_revamped_patterns_unique
 }
 
 extract_revamped_git_status() {
+  extract_revamped_git_status_raw=$(extract_revamped_git_status_scan "$1") || extract_revamped_git_status_raw=""
+  printf '%s' "${extract_revamped_git_status_raw}" | extract_revamped_patterns_unique
+}
+
+extract_revamped_git_status_scan() {
   printf '%s\n' "$1" | awk '
     function emit(path,    at) {
       at = index(path, " -> ")
@@ -34,10 +43,15 @@ extract_revamped_git_status() {
     }
     /^[ MADRCU?!][ MADRCU?!] [^ ]/ && !/^  / { emit(substr($0, 4)); next }
     untracked && /^[ \t]+[^ \t(]/ { sub(/^[ \t]+/, ""); print }
-  ' | extract_revamped_patterns_unique
+  '
 }
 
 extract_revamped_diff() {
+  extract_revamped_diff_raw=$(extract_revamped_diff_scan "$1") || extract_revamped_diff_raw=""
+  printf '%s' "${extract_revamped_diff_raw}" | extract_revamped_patterns_unique
+}
+
+extract_revamped_diff_scan() {
   printf '%s\n' "$1" | awk '
     /^diff --git a\/.+ b\// { sub(/^diff --git a\/.+ b\//, ""); print; next }
     /^(---|\+\+\+) / {
@@ -47,14 +61,21 @@ extract_revamped_diff() {
       sub(/^[ab]\//, "")
       print
     }
-  ' | extract_revamped_patterns_unique
+  '
 }
 
 extract_revamped_markdown() {
-  printf '%s\n' "$1" | grep -oE '\]\([^) ]+' | sed 's/^](//' | extract_revamped_patterns_unique
+  extract_revamped_markdown_raw=$(printf '%s\n' "$1" | grep -oE '\]\([^) ]+') || extract_revamped_markdown_raw=""
+  extract_revamped_markdown_raw=$(printf '%s' "${extract_revamped_markdown_raw}" | sed 's/^](//') || extract_revamped_markdown_raw=""
+  printf '%s' "${extract_revamped_markdown_raw}" | extract_revamped_patterns_unique
 }
 
 extract_revamped_branches() {
+  extract_revamped_branches_raw=$(extract_revamped_branches_scan "$1") || extract_revamped_branches_raw=""
+  printf '%s' "${extract_revamped_branches_raw}" | extract_revamped_patterns_unique
+}
+
+extract_revamped_branches_scan() {
   printf '%s\n' "$1" | awk -v quote="${EXTRACT_REVAMPED_QUOTE}" '
     function clean(name) {
       sub(/^HEAD -> /, "", name)
@@ -83,5 +104,5 @@ extract_revamped_branches() {
       stop = index(rest, quote)
       if (stop > 1) { print substr(rest, 1, stop - 1) }
     }
-  ' | extract_revamped_patterns_unique
+  '
 }

@@ -104,7 +104,7 @@ extract_revamped_hints_plan() {
 extract_revamped_hints_read() {
   extract_revamped_hints_read_typed=""
   while [ "${#extract_revamped_hints_read_typed}" -lt "$1" ]; do
-    extract_revamped_hints_read_key=$(dd bs=1 count=1 2>/dev/null | tr -d '\000') || return
+    extract_revamped_hints_read_key=$({ dd bs=1 count=1 2>/dev/null || :; } | tr -d '\000') || return
     case "${extract_revamped_hints_read_key}" in
     [a-z]) extract_revamped_hints_read_typed="${extract_revamped_hints_read_typed}${extract_revamped_hints_read_key}" ;;
     *) return 0 ;;
