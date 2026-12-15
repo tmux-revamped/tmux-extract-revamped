@@ -390,3 +390,18 @@ source "${BATS_TEST_DIRNAME:-.}/extract_helpers.bash"
   # Assert
   [[ "${output}" == "[mode][min_length][]" ]]
 }
+
+@test "extract - an empty plan argument reaches tmux as one empty argument, in one call and one by one" {
+  # Arrange
+  local tmux_argv="${BATS_TEST_TMPDIR}/argv"
+
+  # Act
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" lib_run extract 'extract_revamped_emit set-option -g @a ""; extract_revamped_emit set-option -g @b 1; extract_revamped_send; extract_revamped_apply_each'
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  run cat "${tmux_argv}"
+  [[ "${output}" == "set-option|-g|@a||;|set-option|-g|@b|1
+set-option|-g|@a|
+set-option|-g|@b|1" ]]
+}

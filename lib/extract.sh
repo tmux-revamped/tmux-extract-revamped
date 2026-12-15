@@ -56,7 +56,7 @@ EOF
 extract_revamped_emit() {
   for extract_revamped_emit_arg in "$@"; do
     revamped_tmux_word "${extract_revamped_emit_arg}"
-    EXTRACT_REVAMPED_PLAN="${EXTRACT_REVAMPED_PLAN}${REVAMPED_TMUX_VALUE}
+    EXTRACT_REVAMPED_PLAN="${EXTRACT_REVAMPED_PLAN}${REVAMPED_TMUX_VALUE:-${EXTRACT_REVAMPED_EMPTY}}
 "
   done
   EXTRACT_REVAMPED_PLAN="${EXTRACT_REVAMPED_PLAN}
@@ -73,6 +73,7 @@ extract_revamped_send() {
     fi
     [ -z "${extract_revamped_send_sep}" ] || set -- "$@" "${extract_revamped_send_sep}"
     extract_revamped_send_sep=""
+    [ "${extract_revamped_send_line}" != "${EXTRACT_REVAMPED_EMPTY}" ] || extract_revamped_send_line=""
     revamped_tmux_unword "${extract_revamped_send_line}" || return
     set -- "$@" "${REVAMPED_TMUX_VALUE}"
   done <<PLAN
@@ -197,6 +198,7 @@ extract_revamped_apply_each() {
   set --
   while IFS= read -r extract_revamped_apply_each_line; do
     if [ -n "${extract_revamped_apply_each_line}" ]; then
+      [ "${extract_revamped_apply_each_line}" != "${EXTRACT_REVAMPED_EMPTY}" ] || extract_revamped_apply_each_line=""
       revamped_tmux_unword "${extract_revamped_apply_each_line}" || return
       set -- "$@" "${REVAMPED_TMUX_VALUE}"
       continue
