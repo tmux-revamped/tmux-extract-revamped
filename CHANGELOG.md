@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.2.2](https://github.com/tmux-revamped/tmux-extract-revamped/compare/v3.2.1...v3.2.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* keep an empty plan argument as one argument ([e1ab4df](https://github.com/tmux-revamped/tmux-extract-revamped/commit/e1ab4dfcac5004c999cbb7d9d6e9ac9183a550fa))
+
 ## [3.2.1](https://github.com/tmux-revamped/tmux-extract-revamped/compare/v3.2.0...v3.2.1) (2026-11-30)
 
 
