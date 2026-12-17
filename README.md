@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-extract-revamped</h1>
 
-# tmux-extract-revamped
+<div align="center">
 
 <strong>Pick a URL, path, hash or any other token off the screen with fzf and type it at the cursor, in pure shell.</strong>
 
@@ -39,7 +39,7 @@ Press `prefix M-x` and a popup lists every URL, path and word on the screen in f
 ### Prerequisites
 
 | Tool | Version | Used for |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 or later | the popup |
 | fzf | any | the picker; `doctor` reports it missing |
 | opener | optional | `open` on macOS or `xdg-open` on Linux, for URLs |
@@ -73,7 +73,7 @@ run-shell ~/.tmux/plugins/tmux-extract-revamped/extract-revamped.tmux
 ## Usage
 
 | Key | Action | Default |
-|:----|:-------|:--------|
+| :---- | :------- | :-------- |
 | `prefix M-x` | Pick a token and type it at the cursor | bound |
 | `@extract_revamped_navigate_key` | Pick a token and find it in copy-mode | unbound |
 | `@extract_revamped_open_key` | Pick a token and open it: a URL in the browser, a path in `$EDITOR` in a new window, anything else typed | unbound |
@@ -86,7 +86,7 @@ run-shell ~/.tmux/plugins/tmux-extract-revamped/extract-revamped.tmux
 `M-x` is this plugin's slot in the family key allocation. When you already bound `prefix M-x` yourself, the plugin leaves it alone and `doctor` says so; set `@extract_revamped_key` to another key, or to `none` for no key.
 
 | Command | What it does |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `extract-revamped apply` | Binds the keys now; the entry point runs it when tmux loads the plugin |
 | `extract-revamped list` | Prints every binding apply would make; `--json` prints one object |
 | `extract-revamped insert`, `navigate`, `open`, `copy`, `edit`, `run`, `choose` `PANE` | Run a picker on a pane; the keys run these in a popup |
@@ -96,7 +96,7 @@ run-shell ~/.tmux/plugins/tmux-extract-revamped/extract-revamped.tmux
 | `extract-revamped` | On a terminal, a menu |
 
 | tmux option | Default | Meaning |
-|:------------|:--------|:--------|
+| :------------ | :-------- | :-------- |
 | `@extract_revamped_key` | `M-x` | Prefix key of the insert picker; `none` for no key |
 | `@extract_revamped_picker` | `fzf` | `hints` draws a letter over each token on the pane itself and acts on the one whose letter you type; needs tmux 3.3 and takes effect after `extract-revamped apply` |
 | `@extract_revamped_mode` | `all` | What to pick, one of the modes below |
@@ -121,7 +121,7 @@ A setting given as a tmux option is read when a key runs, so a change takes effe
 ## Modes
 
 | Mode | Picks |
-|:-----|:------|
+| :----- | :------ |
 | `all` | URLs, paths and words, without repeats |
 | `urls` | `http`, `https`, `ftp` and `file` URLs, and email addresses, with trailing punctuation removed |
 | `paths` | Absolute, home, `./` and `../` paths, and any word with a slash |
@@ -219,19 +219,19 @@ With `@extract_revamped_picker hints`, a key covers the pane with a borderless p
 The plugin is POSIX `sh`. CI runs every suite on each row below.
 
 | Shell | Status |
-|:------|:-------|
+| :------ | :------- |
 | `dash`, `/bin/sh` on macOS | Supported |
 | `bash` 3.2 and 5.x, the system's `zsh` and Homebrew's | Supported |
 
 | System | Status |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Tahoe on Apple Silicon and Intel, with the tools it ships, Homebrew's GNU tools and Homebrew's uutils |
 | Linux | Ubuntu 26.04 on x86_64 and arm64, with GNU coreutils, uutils and BusyBox |
 
 ## Development
 
 | Command | What it runs |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | shfmt `-i 2` on every script |
 | `make lint` | shfmt, ShellCheck, mandoc, yamllint and actionlint, at zero findings |
 | `make test` | The bats suites under the system `sh` |
@@ -258,7 +258,7 @@ This plugin is one member of the tmux-revamped family. Every member carries the 
 A defect found in one member is hunted across all of them before the fix is called done.
 
 | Member | What it does |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | Edit your tmux config, save, and watch it reload itself, no key, no command |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | Battery status for your tmux status bar, without ever blocking the status render |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | Every connected Bluetooth device and its battery in your tmux status bar, without blocking the render |

@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-extract-revamped</h1>
 
-# tmux-extract-revamped
+<div align="center">
 
 <strong>画面上の URL、パス、ハッシュなどのトークンを fzf で選び、カーソル位置に入力します。純粋なシェルで動きます。</strong>
 
@@ -39,7 +39,7 @@ bind-key o display-popup -E -w 80% -h 60% '/home/user/.tmux/plugins/tmux-extract
 ### 前提条件
 
 | ツール | バージョン | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 以降 | ポップアップ |
 | fzf | 任意のバージョン | 選択画面。ないときは `doctor` が報告します |
 | オープナー | 任意 | URL 用。macOS では `open`、Linux では `xdg-open` |
@@ -73,7 +73,7 @@ run-shell ~/.tmux/plugins/tmux-extract-revamped/extract-revamped.tmux
 ## 使い方
 
 | キー | 動作 | 既定 |
-|:----|:-------|:--------|
+| :---- | :------- | :-------- |
 | `prefix M-x` | トークンを選び、カーソル位置に入力します | 割り当て済み |
 | `@extract_revamped_navigate_key` | トークンを選び、コピーモードで探します | 未割り当て |
 | `@extract_revamped_open_key` | トークンを選んで開きます。URL はブラウザーで、パスは新しいウィンドウの `$EDITOR` で、それ以外は入力します | 未割り当て |
@@ -86,7 +86,7 @@ run-shell ~/.tmux/plugins/tmux-extract-revamped/extract-revamped.tmux
 `M-x` はファミリーのキー割り当てでこのプラグインの枠です。`prefix M-x` を自分で割り当てているときは、プラグインはそのままにし、`doctor` がそれを報告します。`@extract_revamped_key` を別のキーにするか、`none` でキーなしにします。
 
 | コマンド | 動作 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `extract-revamped apply` | キーを今すぐ割り当てます。プラグインの読み込み時にエントリーポイントが実行します |
 | `extract-revamped list` | apply が行う割り当てをすべて表示します。`--json` で 1 つのオブジェクトを出力します |
 | `extract-revamped insert`, `navigate`, `open`, `copy`, `edit`, `run`, `choose` `PANE` | ペインで選択画面を実行します。キーはこれらをポップアップで実行します |
@@ -96,7 +96,7 @@ run-shell ~/.tmux/plugins/tmux-extract-revamped/extract-revamped.tmux
 | `extract-revamped` | 端末ではメニュー |
 
 | tmux オプション | 既定値 | 意味 |
-|:------------|:--------|:--------|
+| :------------ | :-------- | :-------- |
 | `@extract_revamped_key` | `M-x` | 挿入の選択画面のプレフィックスキー。`none` でキーなし |
 | `@extract_revamped_picker` | `fzf` | `hints` にすると、ペインそのものの上で各トークンに文字を重ねて表示し、入力した文字のトークンを処理します。tmux 3.3 以降が必要で、`extract-revamped apply` の後に有効になります |
 | `@extract_revamped_mode` | `all` | 選ぶもの。下のモードのいずれか |
@@ -121,7 +121,7 @@ tmux オプションで指定した設定はキーを実行したときに読む
 ## モード
 
 | モード | 選ぶもの |
-|:-----|:------|
+| :----- | :------ |
 | `all` | URL、パス、単語。重複なし |
 | `urls` | `http`、`https`、`ftp`、`file` の URL とメールアドレス。末尾の句読点は除きます |
 | `paths` | 絶対パス、ホーム、`./`、`../` のパスと、スラッシュを含む語 |
@@ -219,19 +219,19 @@ tmux オプションで指定した設定はキーを実行したときに読む
 プラグインは POSIX `sh` です。CI は下の各行ですべてのテストを実行します。
 
 | シェル | 状態 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS の `/bin/sh` | 対応 |
 | `bash` 3.2 と 5.x、システムの `zsh` と Homebrew の `zsh` | 対応 |
 
 | システム | 状態 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon と Intel の Tahoe。付属のツール、Homebrew の GNU ツール、Homebrew の uutils で確認 |
 | Linux | x86_64 と arm64 の Ubuntu 26.04。GNU coreutils、uutils、BusyBox で確認 |
 
 ## 開発
 
 | コマンド | 実行内容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | すべてのスクリプトに shfmt `-i 2` をかけます |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint、actionlint を、指摘ゼロで通します |
 | `make test` | システムの `sh` で bats のテスト |
@@ -258,7 +258,7 @@ macOS では、`brew bundle` を実行すると、これらのターゲットが
 あるメンバーで見つかった不具合は、修正完了とする前に全メンバーで同じ不具合を探します。
 
 | メンバー | 機能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | tmuxの設定を編集して保存するだけで、キーもコマンドも使わずに自動で再読み込みされます |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | tmuxのステータスバーに電池の状態を表示し、ステータスの描画を一切止めません |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 接続中のすべてのBluetooth機器とその電池残量をtmuxのステータスバーに表示し、描画を止めません |

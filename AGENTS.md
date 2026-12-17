@@ -7,7 +7,7 @@ Guidance for anyone, human or agent, changing tmux-extract-revamped. What it is 
 ## Layout
 
 | Path | Holds |
-|:-----|:------|
+| :----- | :------ |
 | [`extract-revamped.tmux`](extract-revamped.tmux) | The entry point TPM runs: it runs `bin/extract-revamped apply` |
 | [`bin/extract-revamped`](bin/extract-revamped) | The command: `apply`, `list`, `insert`, `navigate`, `open`, `copy`, `edit`, `run`, `choose`, `doctor`, `version`, `help` and the menu. `apply` and the pick commands run without loading the interface modules |
 | [`lib/extract.sh`](lib/extract.sh) | Reading the settings, the binding plan, the extractors, gathering the text, the picker and the actions |

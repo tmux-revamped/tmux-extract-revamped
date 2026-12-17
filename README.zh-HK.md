@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-extract-revamped</h1>
 
-# tmux-extract-revamped
+<div align="center">
 
 <strong>用 fzf 從畫面上選取 URL、路徑、雜湊值或其他任何片段，並輸入到游標處，純 shell 實現。</strong>
 
@@ -39,7 +39,7 @@ bind-key o display-popup -E -w 80% -h 60% '/home/user/.tmux/plugins/tmux-extract
 ### 前提條件
 
 | 工具 | 版本 | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 或以上 | 彈出視窗 |
 | fzf | 任何版本 | 選擇器；缺少時 `doctor` 會報告 |
 | 開啟工具 | 可選 | 用於 URL：macOS 上的 `open`，Linux 上的 `xdg-open` |
@@ -73,7 +73,7 @@ run-shell ~/.tmux/plugins/tmux-extract-revamped/extract-revamped.tmux
 ## 用法
 
 | 按鍵 | 作用 | 預設 |
-|:----|:-------|:--------|
+| :---- | :------- | :-------- |
 | `prefix M-x` | 選取片段並輸入到游標處 | 已綁定 |
 | `@extract_revamped_navigate_key` | 選取片段並在複製模式中尋找 | 未綁定 |
 | `@extract_revamped_open_key` | 選取片段並開啟：URL 在瀏覽器中，路徑在新視窗的 `$EDITOR` 中，其他內容直接輸入 | 未綁定 |
@@ -86,7 +86,7 @@ run-shell ~/.tmux/plugins/tmux-extract-revamped/extract-revamped.tmux
 `M-x` 是本插件在系列按鍵分配中的位置。如果你已自行綁定 `prefix M-x`，插件會保留它，並由 `doctor` 說明；可把 `@extract_revamped_key` 設為其他按鍵，或設為 `none` 表示不綁定。
 
 | 命令 | 作用 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `extract-revamped apply` | 立即綁定按鍵；插件載入時入口點會執行它 |
 | `extract-revamped list` | 列出 apply 會做的每個綁定；`--json` 輸出一個物件 |
 | `extract-revamped insert`, `navigate`, `open`, `copy`, `edit`, `run`, `choose` `PANE` | 在窗格上執行選擇器；按鍵會在彈出視窗中執行這些命令 |
@@ -96,7 +96,7 @@ run-shell ~/.tmux/plugins/tmux-extract-revamped/extract-revamped.tmux
 | `extract-revamped` | 在終端機上顯示選單 |
 
 | tmux 選項 | 預設值 | 含義 |
-|:------------|:--------|:--------|
+| :------------ | :-------- | :-------- |
 | `@extract_revamped_key` | `M-x` | 插入選擇器的前置鍵；`none` 表示不綁定 |
 | `@extract_revamped_picker` | `fzf` | `hints` 時直接在窗格上為每個片段畫出一個字母，並處理你輸入的字母所對應的片段；需要 tmux 3.3，並在 `extract-revamped apply` 之後生效 |
 | `@extract_revamped_mode` | `all` | 要選取的內容，取下面的模式之一 |
@@ -121,7 +121,7 @@ run-shell ~/.tmux/plugins/tmux-extract-revamped/extract-revamped.tmux
 ## 模式
 
 | 模式 | 選取 |
-|:-----|:------|
+| :----- | :------ |
 | `all` | URL、路徑和字詞，不重複 |
 | `urls` | `http`、`https`、`ftp` 和 `file` URL 以及電郵地址，去掉末尾標點 |
 | `paths` | 絕對路徑、主目錄、`./` 和 `../` 路徑，以及任何含斜線的字詞 |
@@ -219,19 +219,19 @@ run-shell ~/.tmux/plugins/tmux-extract-revamped/extract-revamped.tmux
 插件是 POSIX `sh`。CI 在下列每一行上執行全部測試。
 
 | Shell | 狀態 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS 上的 `/bin/sh` | 支援 |
 | `bash` 3.2 和 5.x、系統內建的 `zsh` 和 Homebrew 的 `zsh` | 支援 |
 
 | 系統 | 狀態 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon 和 Intel 上的 Tahoe，使用內建的工具、Homebrew 的 GNU 工具和 Homebrew 的 uutils |
 | Linux | x86_64 和 arm64 上的 Ubuntu 26.04，使用 GNU coreutils、uutils 和 BusyBox |
 
 ## 開發
 
 | 指令 | 執行內容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | 對每個腳本執行 shfmt `-i 2` |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint 和 actionlint，零警告 |
 | `make test` | 在系統 `sh` 下執行 bats 測試 |
@@ -258,7 +258,7 @@ run-shell ~/.tmux/plugins/tmux-extract-revamped/extract-revamped.tmux
 在一個成員中發現的缺陷，要在全部成員中排查後才算修正完成。
 
 | 成員 | 功能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | 編輯並儲存 tmux 設定後，它會自動重新載入，毋須按鍵，也毋須指令 |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | 在 tmux 狀態列顯示電池狀態，從不阻塞狀態列繪製 |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 在 tmux 狀態列顯示每部已連接的藍牙裝置及其電量，不阻塞繪製 |
