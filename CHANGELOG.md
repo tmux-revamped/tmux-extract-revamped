@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.2.3](https://github.com/tmux-revamped/tmux-extract-revamped/compare/v3.2.2...v3.2.3) (2026-12-18)
+
+### Bug Fixes
+
+* offer no file after a fish option's value ([d1c21b6](https://github.com/tmux-revamped/tmux-extract-revamped/commit/d1c21b6e57384d2b34c36d097b353f45e4ff9841))
+
 ## [3.2.2](https://github.com/tmux-revamped/tmux-extract-revamped/compare/v3.2.1...v3.2.2) (2026-12-16)
 
 ### Bug Fixes
