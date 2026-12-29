@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.2.4](https://github.com/tmux-revamped/tmux-extract-revamped/compare/v3.2.3...v3.2.4) (2026-12-29)
+
+### Bug Fixes
+
+* **ci:** keep node_modules out of coverage gate ([b1b1033](https://github.com/tmux-revamped/tmux-extract-revamped/commit/b1b10334da4058df88f0ed1b81a9414fd109e59a))
+
 ## [3.2.3](https://github.com/tmux-revamped/tmux-extract-revamped/compare/v3.2.2...v3.2.3) (2026-12-18)
 
 ### Bug Fixes
