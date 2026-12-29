@@ -18,7 +18,7 @@ source "${BATS_TEST_DIRNAME:-.}/extract_helpers.bash"
   run grep -c '^send-keys -t %1 -l -- https://github.com/tmux-revamped/tmux-extract-revamped$' "${REVAMPED_TEST_TMUX_LOG}"
   [[ "${output}" == "1" ]]
   run cat "${BATS_TEST_TMPDIR}/fzf.args"
-  [[ "${output}" == "--no-sort --reverse --height=100%" ]]
+  [[ "${output}" == "--no-sort --reverse --height=100% --no-preview" ]]
 }
 
 @test "pick - several marked tokens are typed joined by spaces" {

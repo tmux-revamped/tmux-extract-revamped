@@ -548,10 +548,10 @@ extract_revamped_act() {
 
 extract_revamped_fzf() {
   if [ "${EXTRACT_REVAMPED_S_multi}" = 1 ]; then
-    fzf --no-sort --reverse --height=100% --multi
+    fzf --no-sort --reverse --height=100% --no-preview --multi
     return 0
   fi
-  fzf --no-sort --reverse --height=100%
+  fzf --no-sort --reverse --height=100% --no-preview
 }
 
 extract_revamped_choose() {
@@ -561,7 +561,7 @@ extract_revamped_choose() {
     extract_revamped_choose_round=$((extract_revamped_choose_round + 1))
     extract_revamped_choose_items=$(extract_revamped_candidates "${extract_revamped_choose_mode}" "$2") || return
     [ -n "${extract_revamped_choose_items}" ] || return 0
-    extract_revamped_choose_out=$(printf '%s\n' "${extract_revamped_choose_items}" | fzf --no-sort --reverse --height=100% --multi --expect=ctrl-o,ctrl-y,ctrl-e,ctrl-x,ctrl-n --header "${extract_revamped_choose_mode}: Enter types, C-o opens, C-y copies, C-e edits, C-x runs, C-n next mode") || :
+    extract_revamped_choose_out=$(printf '%s\n' "${extract_revamped_choose_items}" | fzf --no-sort --reverse --height=100% --no-preview --multi --expect=ctrl-o,ctrl-y,ctrl-e,ctrl-x,ctrl-n --header "${extract_revamped_choose_mode}: Enter types, C-o opens, C-y copies, C-e edits, C-x runs, C-n next mode") || :
     extract_revamped_choose_key=$(printf '%s\n' "${extract_revamped_choose_out}" | sed -n 1p) || return
     extract_revamped_choose_pick=$(printf '%s\n' "${extract_revamped_choose_out}" | sed 1d) || return
     [ -n "${extract_revamped_choose_pick}" ] || return 0
