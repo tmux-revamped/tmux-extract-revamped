@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.2.5](https://github.com/tmux-revamped/tmux-extract-revamped/compare/v3.2.4...v3.2.5) (2026-12-29)
+
+### Bug Fixes
+
+* drop the fzf preview a person sets for files ([5c142f3](https://github.com/tmux-revamped/tmux-extract-revamped/commit/5c142f3f26d24c67767ac0fe4eecbf1b6dafc187))
+
 ## [3.2.4](https://github.com/tmux-revamped/tmux-extract-revamped/compare/v3.2.3...v3.2.4) (2026-12-29)
 
 ### Bug Fixes
